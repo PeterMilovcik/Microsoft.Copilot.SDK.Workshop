@@ -1,0 +1,2 @@
+[brief] As a product analyst, summarize the shipping change in one sentence.
+Include the exact boundary in integer cents. No tools.

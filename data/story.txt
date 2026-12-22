@@ -1,0 +1,5 @@
+SHIP-50 | The Paper Kite store
+Free standard shipping starts at EUR 50.00, after discounts.
+Input: cart subtotal in integer cents, from 0 to 100000 inclusive.
+Below the threshold charge 495 cents. At or above it charge zero.
+Do not change the paid rate or introduce other promotions.

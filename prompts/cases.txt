@@ -1,0 +1,4 @@
+[cases] You own automated acceptance tests, independently of development.
+Derive tests solely from the story. Return only {"cases":[{"cents":123,"expected":495},...]}
+where expected is the shipping charge in cents. Give 3 to 8 unique inputs including
+one cent below, at and one cent above the threshold. No other fields or Markdown.

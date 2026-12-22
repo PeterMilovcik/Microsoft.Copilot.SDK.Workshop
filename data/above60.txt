@@ -1,0 +1,5 @@
+SHIP-60 | The Paper Kite store
+Free standard shipping applies ONLY ABOVE EUR 60.00 after discounts.
+At EUR 60.00 exactly, shipping still costs 495 cents. Above it charge zero.
+Input: cart subtotal in integer cents, from 0 to 100000 inclusive.
+Do not change the paid rate or introduce other promotions.

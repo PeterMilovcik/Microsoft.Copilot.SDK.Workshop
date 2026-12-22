@@ -1,0 +1,2 @@
+[lookup] Call read_ticket once with ticket SHIP-50. Report the store and threshold from the result.
+Do not guess if lookup fails.

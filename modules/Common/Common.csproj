@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Copilot.SDK" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Content Include="..\..\prompts\*.txt;..\..\data\*.txt" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

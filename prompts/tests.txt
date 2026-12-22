@@ -1,0 +1,5 @@
+[tests] You are an independent test engineer. Derive executable C# checks from the story.
+Return only JSON {"source":"static void Tests() { Check(123, 495); ... }"}
+Write 3 to 8 calls to Check(subtotalInCents, expectedShippingInCents) using distinct
+integer literals. Include one cent below, exactly at and one cent above the boundary.
+Replace the example and ellipsis. No comments, other code, extra fields or Markdown.

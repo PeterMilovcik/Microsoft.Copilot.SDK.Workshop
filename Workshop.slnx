@@ -1,0 +1,50 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/modules/">
+    <Project Path="modules/Common/Common.csproj" />
+    <Project Path="modules/Factory/Factory.csproj" />
+  </Folder>
+  <Folder Name="/modules/00-Preflight/">
+    <Project Path="modules/00-Preflight/Preflight.csproj" />
+  </Folder>
+  <Folder Name="/modules/01-FirstTurn/">
+    <Project Path="modules/01-FirstTurn/FirstTurn.csproj" />
+  </Folder>
+  <Folder Name="/modules/02-Events/">
+    <Project Path="modules/02-Events/Events.csproj" />
+  </Folder>
+  <Folder Name="/modules/03-Tools/">
+    <Project Path="modules/03-Tools/Tools.csproj" />
+  </Folder>
+  <Folder Name="/modules/04-Resume/">
+    <Project Path="modules/04-Resume/Resume.csproj" />
+  </Folder>
+  <Folder Name="/modules/05-Tenants/">
+    <Project Path="modules/05-Tenants/Tenants.csproj" />
+  </Folder>
+  <Folder Name="/modules/06-Contracts/">
+    <Project Path="modules/06-Contracts/Contracts.csproj" />
+  </Folder>
+  <Folder Name="/modules/07-Factory/">
+    <Project Path="modules/07-Factory/Development.csproj" />
+  </Folder>
+  <Folder Name="/modules/08-Docker/">
+    <Project Path="modules/08-Docker/DockerLab.csproj" />
+  </Folder>
+  <Folder Name="/modules/09-Transfer/">
+    <Project Path="modules/09-Transfer/Transfer.csproj" />
+  </Folder>
+  <Folder Name="/modules/10-Depth/">
+    <Project Path="modules/10-Depth/Depth.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Checkout/Checkout.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Workshop.Tests.csproj" />
+  </Folder>
+</Solution>

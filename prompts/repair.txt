@@ -1,0 +1,3 @@
+[repair] Fix the implementation from your previous answer using these failed observations.
+Return a complete replacement in exactly the original JSON format, without explanation.
+Do not change tests, requirements, rates or any other part of the system.
