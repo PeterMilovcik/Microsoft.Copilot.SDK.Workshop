@@ -1,11 +1,12 @@
 # 07 | Simple Agentic Software Development Factory (45 min)
 
-**Mission:** ship a change to a tiny checkout without letting the developer
-grade its own work. Build the handoff to an independent **Agentic Test
-Automation Factory**, assess a candidate, and decide whether the evidence
-is good enough. No Docker. The scripted exercise needs no account.
+## 07.1 | Ship a change without grading your own work
 
-## 1. Predict the result (5 min)
+**Predict:** SHIP-50 makes shipping free starting at EUR 50. What should the checkout charge at 4999, 5000 and 5001 cents?
+
+Build the handoff to an independent **Agentic Test Automation Factory**,
+assess a candidate, and decide whether the evidence is good enough.
+No Docker. The scripted exercise needs no account.
 
 The old checkout charges 495 cents. Ticket SHIP-50 says free standard
 shipping **starts at** EUR 50 after discounts. Domain: integer cents
@@ -13,17 +14,27 @@ shipping **starts at** EUR 50 after discounts. Domain: integer cents
 for 4999, 5000 and 5001. Which case distinguishes `>` from `>=`?
 Use the .NET 10 SDK from the repository root. Press Enter to hold.
 
-**Live first:** after [setup](../../LIVE.md), use `.\run.ps1 07 -Live`
-or `bash run.sh 07 --live`. Budget up to three logical turns: tester,
-developer and possibly one repair. Inspect the selected route, tester
+**Optional live run:** after [setup](../../LIVE.md), budget up to three logical
+turns (may cost): tester, developer and possibly one repair. Press Enter for HOLD.
+
+```powershell
+.\run.ps1 07 -Live
+```
+
+```bash
+bash run.sh 07 --live
+```
+
+Inspect the selected route, tester
 handoff, actual candidate and both sets of observations. A valid plan
 may include extra examples. If the first candidate is correct, expect
 GREEN without a repair; if it fails, trace only the failed observations.
 An invalid plan or candidate stops before evaluation. Never send private
 inputs, retry automatically or relax the contracts to force a demo.
 
-**Scripted rehearsal:** to repeat the failure path without model access,
-or after the live run, use a key-free terminal:
+## 07.2 | Rehearse the release
+
+In a key-free shell, run the baseline and scripted factory. A RED first attempt is intentional. **Press Enter for HOLD.**
 
 ```text
 dotnet run --project src/Checkout -- 5000
@@ -36,10 +47,18 @@ with a scripted loopback model. The fixtures reliably introduce a defect;
 they are not a demonstration of AI reasoning. The host really executes and
 checks the proposals. A live model may succeed first time or return bad data.
 
-## 2. Follow the handoff (10 min)
+## 07.3 | Follow the two handoffs
 
-Open `modules/07-Factory/Program.cs` and follow `SoftwareFactory.RunAsync`
-in `modules/Factory`. One client owns a runtime. The two sessions are not a
+Trace the test plan and the candidate rule to the runner. Does a missing report count as RED?
+
+<details>
+<summary>Check the repair boundary</summary>
+
+Missing evidence stops the run. Only measured failures go back to the same developer, once. GREEN still needs a human decision.
+</details>
+
+Open [Program.cs](Program.cs) and follow `RunAsync`
+in [SoftwareFactory.cs](../Factory/SoftwareFactory.cs). One client owns a runtime. The two sessions are not a
 shared chat. Both use `Empty` and explicitly expose zero tools. The model
 cannot edit this project, choose commands, approve itself or publish a change.
 
@@ -53,19 +72,34 @@ cannot edit this project, choose commands, approve itself or publish a change.
 | Developer on red | Original session and failed observations | One replacement candidate, no changes to tests |
 | Human on green | Candidate and both sets of evidence | Hold or simulated approval |
 
-`TestAutomationFactory.DesignAsync` closes the tester session after review.
-`Contracts` rejects unknown, missing, duplicate or invalid fields. An allowed
+## 07.4 | Freeze the test plan
+
+Inside the Test Automation Factory, why check the tester's expected charges as well as the shape of the plan?
+
+[TestAutomationFactory.DesignAsync](../Factory/TestAutomationFactory.cs) closes the tester session after review.
+[Contracts](../Factory/Contracts.cs) rejects unknown, missing, duplicate or invalid fields. An allowed
 operator is not necessarily the *correct* operator. The host owns the retry
 budget, instructor probes and interpretation of results. It does not trust a
 message that says "tests passed".
 
-## 3. Read the evidence (10 min)
+<details>
+<summary>Who owns the oracle?</summary>
 
-Compare the `Handoff to host` line with your predictions. Mark which
-observations trigger a replacement and count how many rows run again.
+The instructor checks the proposed expectations against the story before development. The host keeps the reviewed plan and five independent probes.
+
+Compare `DesignAsync` with `Assess`. Which uses the proposed cases, and
+which receives actual charges from the runner? Find the check at each end
+of the allowed domain.
+</details>
+
+## 07.5 | Read the failed rows
+
+Compare `Handoff to host` with your predictions. Which observations trigger a replacement? How many rows run again?
 
 <details>
 <summary>Compare your local artifacts and observed rows</summary>
+
+In the scripted run, both owners flag 5000 cents: expected 0, actual 495. Only failed rows go back. All eight checks run again.
 
 The first local artifacts have these shapes:
 
@@ -79,7 +113,7 @@ The first local artifacts have these shapes:
 
 Look for this **subset** of the report:
 
-```text
+```output
 FAIL tester: 5000 expected 0, actual 495
 FAIL instructor: 5000 expected 0, actual 495
 Attempt 1: RED
@@ -97,47 +131,78 @@ one plan, one implementation, one repair. The production baseline remains
 unchanged; the candidate applies to in-memory quotes only.
 </details>
 
-## 4. Break the contract deliberately (15 min)
+## 07.6 | Exhaust the repair budget
 
-Work in pairs, **scripted only**. One partner owns test integrity, the other owns development.
+Work in pairs, **scripted only**. In `SoftwareFactory.cs`, replace the change parser call in the loop. Expect a nonzero exit by design.
+
+```csharp
+track.ParseChange("""{"threshold":5000,"comparison":">"}""")
+```
+
+One partner owns test integrity, the other owns development.
 Predict the result of each change before running. Restore each edit afterward.
 
-**A. No real fix.** In `modules/Factory/SoftwareFactory.cs`, inside the
+In [SoftwareFactory.cs](../Factory/SoftwareFactory.cs), inside the
 loop temporarily replace `track.ParseChange(await develop(prompt))` with
-`track.ParseChange("""{"threshold":5000,"comparison":">"}""")`. This is a
-deliberate developer stub for the exercise only. Rerun 07.
+the expression above. This is a
+deliberate developer stub for the exercise only. Rerun 07:
 
-**Hint:** count evaluations, not just model calls. **Solution:** both attempts
-are red. The host stops after two evaluations, exits nonzero and never asks
-for release. Restore the original line. Inspect
+```text
+dotnet run --project modules/07-Factory
+```
+
+<details>
+<summary>Count evaluations, not just model calls</summary>
+
+Both attempts are red. The host stops after two evaluations, exits nonzero and never asks for release.
+
+Inspect
 `FirstGreenStopsAndRepeatedRedExhaustsBudget` for the automated counterpart.
+</details>
 
-**B. A tester blesses the bug.** Run these focused tests and read their setup
-in `tests/FactoryTests.cs`:
+Restore the original line before continuing.
+
+## 07.7 | Can the tester bless a bug?
+
+Run the two local protection tests. Predict where a wrong expectation stops and where a bad observation stops. Both tests should pass.
 
 ```text
 dotnet test tests --filter "FullyQualifiedName~TesterCannotBless|FullyQualifiedName~IndependentChecks"
 ```
 
-**Hint:** distinguish a wrong expectation from a wrong observation.
-**Solution:** a proposed charge of 495 at 5000 conflicts with the requirement
+Read the setup in [FactoryTests.cs](../../tests/FactoryTests.cs).
+
+<details>
+<summary>Compare the two safeguards</summary>
+
+A bad expectation stops development. A bad independent observation blocks release even when every generated test passes.
+
+A proposed charge of 495 at 5000 conflicts with the requirement
 and stops development before the developer runs. In the other test the
 generated suite is green, but a bad independent observation at 100000 blocks
 release. Green unit tests here mean the protections worked.
+</details>
 
-**C. Check your restoration.** Rerun 07. Hand your partner the failed rows
+**Check your restoration.** Rerun scripted 07. Hand your partner the failed rows
 only. Ask which session receives them, which checks must run again, and
 whether a missing report is a failed business rule. Explain the difference
 between an invalid artifact (stop before evaluation) and measured RED.
 
-## 5. Decide and debrief (5 min)
+## 07.8 | Make the human decision
 
-Review the exact candidate, charges at the boundary, both sets of checks
-and remaining uncertainty. Only the literal `RELEASE` at an interactive
+Review the exact candidate and both sets of evidence. Even on GREEN, why might you hold? **Enter means HOLD.**
+
+Only the literal `RELEASE` at an interactive
 prompt approves the **simulation**. Enter, other text and redirected input
 hold. There is no deployment. A malformed plan, incomplete report, timeout
 or infrastructure failure is not an invitation for the agent to try a
 different command.
+
+<details>
+<summary>Check your release decision</summary>
+
+Exit 0 means the lesson completed, not that you approved release. Even an interactive approval is a simulation. Nothing deploys.
+</details>
 
 Discuss why separate sessions do not guarantee independent reasoning when
 they use the same model. Which instructor test would catch a special case

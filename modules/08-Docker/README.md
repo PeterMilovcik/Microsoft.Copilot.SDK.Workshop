@@ -1,11 +1,13 @@
 # 08 | Real C# implementation and tests, Docker only (45 min)
 
-**Goal:** keep the same story, independent tester, feedback budget and human
+## 08.1 | Check the Docker boundary
+
+**Optional.** Use only an approved, disposable Linux-container environment. Skip without Docker. Never build generated code on the host.
+
+Keep the same story, independent tester, feedback budget and human
 gate while moving compilation and execution outside the host. The agent
 sessions still have **no tools**. Skip this lab without a trusted local
 Docker engine running Linux containers. Do not substitute a host build.
-
-## Prepare (10 min)
 
 The instructor should approve the Docker context and image. Use a patched,
 disposable lab machine; never point this at a shared production daemon.
@@ -17,22 +19,44 @@ docker info --format '{{.OSType}}'
 docker pull mcr.microsoft.com/dotnet/sdk@sha256:1c547a334138af68cb39bc40ac7cb312d805818994691ac7bd4548340947a0fa
 ```
 
-The first line should print `linux`. After [setup](../../LIVE.md) and only
-with approval for both inference and the Docker runner, use `.\run.ps1 08 -Live`
-or `bash run.sh 08 --live` (up to three logical turns). A successful live
+The first line should print `linux`. Stop if the engine or image is missing.
+`--pull=never` prevents a surprise image download at execution. Keep the
+image digest and [DockerRunner.cs](DockerRunner.cs) in sync when deliberately updating.
+
+## 08.2 | Run the C# factory
+
+Approved Docker required even when scripted. Expect a deliberate RED and one repair in two containers. **Enter holds.**
+
+```powershell
+.\run.ps1 08 -Scripted
+```
+
+```bash
+bash run.sh 08 --scripted
+```
+
+Equivalent: `dotnet run --project modules/08-Docker`. Use a key-free terminal
+for this and all edits. The host builds **only trusted workshop code**.
+
+**Optional live run:** after [setup](../../LIVE.md) and only
+with approval for both inference and the Docker runner (up to three logical turns, may cost).
+
+```powershell
+.\run.ps1 08 -Live
+```
+
+```bash
+bash run.sh 08 --live
+```
+
+A successful live
 run requires reviewed C# methods plus complete container evidence. A
 one-shot green result needs only one container. Invalid source must stop
 before compilation. Press Enter to hold.
 
-**Scripted rehearsal:** `.\run.ps1 08 -Scripted`, `bash run.sh 08 --scripted`
-or `dotnet run --project modules/08-Docker` reproduces the two attempts
-below. Use a key-free terminal for this and all edits. The host builds
-**only trusted workshop code**.
-`--pull=never` prevents a surprise image download at execution. Keep the
-image digest and `DockerRunner.cs` in sync when deliberately updating.
-If the engine or image is missing, stop and resolve that prerequisite.
+## 08.3 | Inspect the two methods
 
-## Inspect the artifacts and execution boundary (15 min)
+Trace the approved source through stdin to a disposable container. Why is a printed PASS not enough?
 
 `CodeTrack` replaces `RuleTrack` in `SoftwareFactory.RunAsync`. The
 developer and tester independently return one `{"source":"..."}` object
@@ -50,7 +74,7 @@ The second attempt changes `>` to `>=`. Look for the actual methods, a
 red tester and instructor row at 5000, then green on the same checks. Hold.
 There should be three loopback requests and two disposable containers.
 
-Read `CodeTrack.cs` and `DockerRunner.cs` together:
+Read [CodeTrack.cs](CodeTrack.cs) and [DockerRunner.cs](DockerRunner.cs) together:
 
 1. Validate ASCII, length, full method shape, literals, coverage, identity
    of reviewed source and expected charges. No arbitrary statements,
@@ -75,11 +99,21 @@ Read `CodeTrack.cs` and `DockerRunner.cs` together:
    A valid report with a semantic failure, unlike broken infrastructure,
    is eligible for one repair.
 
-## Exercise (15 min)
+## 08.4 | Reject incomplete evidence
 
-Run `dotnet test tests --filter DockerContractTests` (no Docker required for
-these parser/report tests). Then run `pwsh -File ./verify.ps1 -Docker` for
-the real compilation path. Open `tests/DockerContractTests.cs`. The empty
+Test the parser without Docker. Where must a duplicate case and a missing report row be rejected?
+
+```text
+dotnet test tests --filter DockerContractTests
+```
+
+Only with the approved Docker environment, check the real compilation path:
+
+```text
+pwsh -File ./verify.ps1 -Docker
+```
+
+Open [DockerContractTests.cs](../../tests/DockerContractTests.cs). The empty
 `Tests()` case is already present. Predict where these two new inputs stop:
 
 1. Add this attribute above `RejectsUnreviewableTestsBeforeDocker` alongside
@@ -93,16 +127,21 @@ the real compilation path. Open `tests/DockerContractTests.cs`. The empty
    `Report.Replace("I:5000:0:0:PASS\n", ""),` inside the `new[]` of invalid
    reports. Leave the original `Report` intact for the positive assertion.
 
-Rerun `dotnet test tests --filter DockerContractTests`. Expect 12 passing
-tests instead of 11: one new theory row and an extra check inside an existing
-test. Remove the two edits and rerun to confirm the original 11 pass.
+Rerun `dotnet test tests --filter DockerContractTests`.
 
-**Hint:** a valid C# string need not be an acceptable workshop artifact.
-**Solution:** a duplicate fails `Contracts.Validate`, an empty body fails
-the method grammar, and a missing row fails `Decode`. No "fix" consists
+<details>
+<summary>Check the guards and counts</summary>
+
+A duplicate fails `Contracts.Validate`, an empty body fails the method grammar, and a missing row fails `Decode`.
+
+Expect 12 passing tests instead of 11: one new theory row and an extra check inside an existing
+test. No "fix" consists
 of accepting an empty suite or disabling a container restriction.
+</details>
 
-## Debrief (5 min)
+Remove the two edits and rerun to confirm the original 11 pass.
+
+**Debrief:** what would have to change before running arbitrary inputs?
 
 The host has powerful access to its Docker daemon; the model does not.
 Containers share a kernel and are **not** a guarantee against hostile input.

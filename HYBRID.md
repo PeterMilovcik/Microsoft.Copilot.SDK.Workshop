@@ -1,31 +1,45 @@
 # Hybrid 07 | Two model routes, one release decision (20 min)
 
-**Mission:** keep Paper Kite's shipping story and host checks unchanged.
-Choose different AI providers or model IDs for test design and development.
-This is an optional extension to the .NET 10 / Microsoft.Copilot.SDK
-2.0.15 workshop. Only 07 supports hybrid routing. No Docker is needed.
+## 07H.1 | Rehearse two routes without accounts
 
-## 1. Predict and rehearse without accounts
-
-Build with `dotnet build Workshop.slnx` in a key-free terminal at the
-workshop root. A cart costs 495 cents to ship until free shipping starts
-at EUR 50 after discounts. Record the charges at 4999, 5000 and 5001 cents.
-Predict which information each role should see, then run:
+Run the scripted hybrid factory. Distinguish the tester endpoint from the developer endpoint. Expect a deliberate RED, then HOLD with Enter.
 
 ```powershell
 .\run.ps1 07 -HybridScripted
 ```
 
-Bash: `bash run.sh 07 --hybrid-scripted`. Look for `scripted/review-wire`
+```bash
+bash run.sh 07 --hybrid-scripted
+```
+
+Keep Paper Kite's shipping story and host checks unchanged.
+Choose different AI providers or model IDs for test design and development.
+This is an optional extension to the .NET 10 / Microsoft.Copilot.SDK
+2.0.15 workshop. Only 07 supports hybrid routing. No Docker is needed.
+
+Build with `dotnet build Workshop.slnx` in a key-free terminal at the
+workshop root. A cart costs 495 cents to ship until free shipping starts
+at EUR 50 after discounts. Record the charges at 4999, 5000 and 5001 cents.
+Predict which information each role should see before you run.
+
+<details>
+<summary>Check the routes</summary>
+
+Look for `scripted/review-wire`
 and `scripted/build-wire`. These are **different loopback endpoints** with
-deterministic responses, not two live models. The SDK really creates the
+deterministic responses, not two live models.
+
+The SDK really creates the
 sessions. The tester produces a plan once. The first proposal fails at
 the boundary, the next passes on unchanged cases and the human gate opens.
 Press Enter for HOLD. Expect three total loopback calls. To examine
 endpoint-specific inputs run `dotnet test tests --filter SeparateEndpoints`
-and read `tests/ProviderTests.cs`.
+and read [ProviderTests.cs](tests/ProviderTests.cs).
+</details>
 
-## 2. Select real routes deliberately
+## 07H.2 | Select real routes deliberately
+
+Opt in only if both routes are authorized. Configure two roles in one shell using non-secret preferences. Probes can cost up to three turns each.
 
 In a fresh shell use [provider setup](LIVE.md) with `tester` and
 `developer` instead of `main`. Interactive PowerShell: `.\setup.ps1 tester`
@@ -54,20 +68,46 @@ before the first turn. Remote access or a deployment can still fail later.
 Never share a key between endpoints. Close the dedicated shell afterward.
 
 **Cost checkpoint:** role probes are optional, up to three logical turns
-**each**. Run `.\run.ps1 00 -CheckTester` and `.\run.ps1 00 -CheckDeveloper`
-or `bash run.sh 00 --check-tester` and `bash run.sh 00 --check-developer`.
+**each**. Run one at a time:
+
+```powershell
+.\run.ps1 00 -CheckTester
+```
+
+```bash
+bash run.sh 00 --check-tester
+```
+
+```powershell
+.\run.ps1 00 -CheckDeveloper
+```
+
+```bash
+bash run.sh 00 --check-developer
+```
+
 Inspect each result separately. The factory needs validated structured
 output, not tool use or streaming. A successful rule probe does not prove
 the tester can produce an acceptable plan. Missing or malformed artifacts
 stop the run. The probe's read-only tool is not attached to factory roles.
 
-## 3. Run the real factory
+## 07H.3 | Compare real routes
+
+**Live, may cost:** authorize story and failure sharing across both routes. Budget one tester and up to two developer turns. Enter holds.
+
+```powershell
+.\run.ps1 07 -Hybrid
+```
+
+```bash
+bash run.sh 07 --hybrid
+```
 
 Check the two choices and permission to send the synthetic story to both.
 The second provider can also receive failed observations derived from the
 first provider's tests. This is a real data-sharing decision. Budget **one**
 tester turn and **up to two** developer turns, in addition to any probes.
-Run `.\run.ps1 07 -Hybrid` or `bash run.sh 07 --hybrid` once.
+Run once.
 
 | Inspect | Require |
 |---|---|

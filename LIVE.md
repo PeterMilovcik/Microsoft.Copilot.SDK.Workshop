@@ -1,6 +1,10 @@
 # Choose a model once | Microsoft Copilot SDK 2.0.15
 
-**Before class:** use a trusted workshop copy with only the synthetic Paper
+## Live.1 | Choose your model
+
+Optional real AI. Build before loading any keys. Select a provider in your terminal with **non-secret preferences only**.
+
+Use a trusted workshop copy with only the synthetic Paper
 Kite inputs. Review `data/`, `prompts/` and the endpoint's data policy.
 Use .NET 10 and PowerShell 7 or Bash at the repository root. Build **before**
 loading any keys. Neither command sends a model prompt.
@@ -10,9 +14,16 @@ dotnet build Workshop.slnx
 dotnet run --no-build --project modules/00-Preflight
 ```
 
-## 1. Choose your main model
+In a fresh terminal:
 
-In a fresh terminal run **`.\setup.ps1`** or **`source ./setup.sh`**.
+```powershell
+.\setup.ps1
+```
+
+```bash
+source ./setup.sh
+```
+
 Enter a provider name from the table, a model ID or Azure deployment and
 any requested base URL and wire format. Only enter non-secret settings.
 Setup validates syntax, not credentials, connectivity or capability.
@@ -52,10 +63,11 @@ the wire format. The three local profiles send **no key** and require
 Real local inference may still use significant resources; verify that your
 server is not forwarding elsewhere or automatically loading a different model.
 
-### Discovery without a model turn
+## Live.2 | Discover available model IDs
 
-Use `list` as the model for Copilot or any of the three local profiles.
-For example, in PowerShell:
+Use `list` with Copilot or a local profile for a metadata request, not a model turn. Replace it with a real ID before probing.
+
+For example, with existing Copilot authorization:
 
 ```powershell
 .\setup.ps1 main copilot list
@@ -63,7 +75,19 @@ For example, in PowerShell:
 .\setup.ps1 main copilot MODEL
 ```
 
-Or in Bash, for an already running local service:
+```bash
+source ./setup.sh main copilot list
+bash run.sh 00 --live
+source ./setup.sh main copilot MODEL
+```
+
+Or for an already running local service:
+
+```powershell
+.\setup.ps1 main ollama list
+.\run.ps1 00 -Live
+.\setup.ps1 main ollama MODEL
+```
 
 ```bash
 source ./setup.sh main ollama list
@@ -78,7 +102,9 @@ redirects. If unsupported, enter an explicit local ID. For the other cloud
 APIs and gateways use the provider's own deployment/model inventory and
 an explicit ID. Never treat discovery as proof of tool support.
 
-## 2. Authorize only the selected endpoint
+## Live.3 | Authorize only the selected endpoint
+
+Skip keys for Copilot and local models. For cloud APIs, use a dedicated shell and approved secret manager. Never paste keys into this guide.
 
 **Skip this section for Copilot and local profiles.** For cloud APIs,
 inject the exact variable below through an approved secret manager into
@@ -126,11 +152,19 @@ runtime. A restricted child environment excludes the other profiles' keys;
 only the Copilot path enables existing user authentication. A model requiring
 different authentication needs a separately reviewed integration.
 
-## 3. Prove the route, then choose labs
+## Live.4 | Prove the route before spending more
 
-**Explicit spend decision:** with a real model ID selected, the next command
-can consume up to three logical turns and incur charges. Run just one:
-`.\run.ps1 00 -Live` or `bash run.sh 00 --live`. Without authorization,
+**Real AI, may cost up to three logical turns.** Probe once with an approved model ID. Stop on partial results.
+
+```powershell
+.\run.ps1 00 -Live
+```
+
+```bash
+bash run.sh 00 --live
+```
+
+Without authorization, skip the live command and
 use `.\run.ps1 00 -Probe` or `bash run.sh 00 --probe` for a clearly
 scripted rehearsal. With no flags, 00 only pings the in-process runtime.
 
@@ -179,7 +213,14 @@ No deployment. Press Enter for HOLD. To reproduce the repair rather than
 trying to force a model mistake, rerun 07 scripted. To compare two real
 profiles see [the hybrid assignment](HYBRID.md).
 
-**Troubleshooting:** verify the existing Copilot sign-in and selected host
+Ready to start? Return to [00 Preflight](modules/00-Preflight/README.md)
+or continue to [01 First turn](modules/01-FirstTurn/README.md) if you already ran the probe.
+
+## Live.5 | Diagnose the selected provider
+
+If a real call fails, stop. Check access, endpoint and API format. There is no automatic fallback. A failed call is not a refund.
+
+Verify the existing Copilot sign-in and selected host
 or the provider-specific key, deployment, base, trust and wire API. A local
 catalog failure may simply mean that the server does not implement listing.
 Do not submit credentials to diagnose a failure. On timeout discard the

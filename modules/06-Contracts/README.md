@@ -1,16 +1,29 @@
 # 06 | A valid contract can still be wrong (25 min)
 
-**Goal:** turn an untrusted answer into a bounded change to a real .NET checkout.
-Separate parsing, permitted operations and evidence of business correctness.
+## 06.1 | Predict the shipping charges
 
-First write down the required charges for 4999, 5000 and 5001 cents.
-Shipping costs 495 cents and becomes free starting at EUR 50 after discounts.
-After [setup](../../LIVE.md) run `.\run.ps1 06 -Live` or `bash run.sh 06 --live`
-(one logical turn). Inspect the validated operator, threshold and **actual**
+Shipping costs 495 cents and becomes free starting at EUR 50 after discounts. Write the charges for 4999, 5000 and 5001 cents.
+
+Separate parsing, permitted operations and evidence of business correctness.
+Which input distinguishes a strict comparison from an inclusive one?
+
+**Optional live run:** after [setup](../../LIVE.md), allow one logical turn (may cost).
+
+```powershell
+.\run.ps1 06 -Live
+```
+
+```bash
+bash run.sh 06 --live
+```
+
+Inspect the validated operator, threshold and **actual**
 charges. A correct first answer is valid. A malformed answer must stop,
 not be repaired by weakening validation.
 
-**Scripted path and edit:** then run from the repository root:
+## 06.2 | Does a valid rule keep the promise?
+
+Run the baseline, scripted proposal and independent tests. Which rule do the green tests actually cover?
 
 ```text
 dotnet run --project src/Checkout -- 5000
@@ -19,36 +32,47 @@ dotnet test tests --filter ShippingPromise
 ```
 
 Alternatively use `.\run.ps1 06` or `bash run.sh 06` for the middle command.
-The unmodified checkout charges 495 cents. The local assistant supplies `>` and
-5000. Its proposal passes strict JSON and range checks, still charges 495 at
-5000, but charges 0 at 5001. The three independent tests use a *different*,
-human-proposed rule. Their green result does not certify the model's answer.
 
-Read `Program.cs`, `../Factory/Contracts.cs`, `../Factory/RuleTrack.cs` and
-`../../src/Checkout/Shipping.cs`. `SendAndWaitAsync` returns text. The host rejects
+<details>
+<summary>Compare the candidate and the test subject</summary>
+
+The scripted `>` passes validation but still charges 495 at 5000. The green tests check a different, human-proposed rule.
+
+The unmodified checkout charges 495 cents. The proposal charges 0 at
+5001, one cent too late. The three independent tests do not certify the model's answer.
+</details>
+
+Read `Program.cs`, [Contracts.cs](../Factory/Contracts.cs), [RuleTrack.cs](../Factory/RuleTrack.cs) and
+[Shipping.cs](../../src/Checkout/Shipping.cs). `SendAndWaitAsync` returns text. The host rejects
 unknown and duplicate fields, missing values and unsupported operators; it never
 evaluates a string as an expression. A typed SDK response would still require
 domain checks. The policy is installed only for one in-memory quote, not deployed.
 
-## Exercise: product changes the minimum to EUR 60
+## 06.3 | Move the inclusive minimum to EUR 60
 
-Do this **without editing the scripted model**, calling live AI or replacing
-the instructor gate. In `tests/RequirementTests.cs`, replace just the three
-input amounts with 5999, 6000 and 6001. Keep the expected charges and the
-candidate unchanged. Predict the failure, then run:
+In `RequirementTests.cs`, change only the inputs to 5999, 6000 and 6001. Predict the intentional failure. No live calls.
 
 ```text
 dotnet test tests --filter ShippingPromise
 ```
 
+In [RequirementTests.cs](../../tests/RequirementTests.cs) keep the expected
+charges and the candidate unchanged. Do not edit the scripted model or the instructor gate.
+
 <details>
-<summary>Hint and solution after your prediction</summary>
+<summary>Hint: which cart changed?</summary>
 
 Look for a newly paid cart that used to be free. If every case passes,
 check whether you changed both the requirement and implementation at once.
+</details>
+
+<details>
+<summary>Solution and recovery</summary>
 
 **Solution:** 5999 should cost 495 but actually costs 0. Change only
-`new ShippingRule(5000, ">=")` to `new ShippingRule(6000, ">=")` and repeat.
+the threshold in the rule to 6000 and repeat.
+
+Replace `new ShippingRule(5000, ">=")` with `new ShippingRule(6000, ">=")`.
 All three should pass. Change `>=` to `>` and see 6000 fail instead. Restore the
 three amounts and original rule before continuing. This is an isolated contract
 experiment, not a change to the workshop story or its release checks.

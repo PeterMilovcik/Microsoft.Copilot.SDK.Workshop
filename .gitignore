@@ -7,3 +7,5 @@ TestResults/
 *.binlog
 .env
 .workshop/
+/site/dist/
+/site/node_modules/

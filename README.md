@@ -1,5 +1,7 @@
 # Microsoft Copilot SDK 2.0 workshop
 
+**[Open the participant field guide and presentation view](https://petermilovcik.github.io/Microsoft.Copilot.SDK.Workshop/)** · [Get the source and set up](https://petermilovcik.github.io/Microsoft.Copilot.SDK.Workshop/#Setup)
+
 **Build a Simple Agentic Software Development Factory in C#**, with an independent
 **Agentic Test Automation Factory**. Start with one native runtime ping. Finish
 with two agents, a real checkout, at most one repair and a human release
@@ -13,10 +15,22 @@ Local or a trusted compatible gateway. **No model access?** The same core
 works with scripted inference, no account or subscription. Bring basic C#,
 JSON, async/await and a terminal. The story and all inputs are synthetic.
 
+Use the [Paper Kite field guide](site/guide.md) and numbered module READMEs
+offline or [build and preview the participant site](site/README.md) locally.
+The same checkpoint headings, commands and answers drive Learn and Present.
+
 ## Before class: build once and choose a route
 
 Install the **.NET 10 SDK** (not just the runtime) on a platform supported by
-the SDK's native runtime. Use PowerShell 7 or Bash. From this repository's root:
+the SDK's native runtime. Use PowerShell 7 or Bash. If you don't have a
+workshop copy yet, use Git from a folder where you can create one:
+
+```text
+git clone https://github.com/PeterMilovcik/Microsoft.Copilot.SDK.Workshop.git
+cd Microsoft.Copilot.SDK.Workshop
+```
+
+From the repository root, in a shell without keys:
 
 ```text
 dotnet --version

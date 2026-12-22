@@ -1,9 +1,19 @@
 # 10 | Inspect the SDK boundary (40 min, optional)
 
-**Goal:** verify what a role, tool, model and journal actually did. From
-the workshop root use .NET 10 with `dotnet` on PATH. No account, separate
-MCP installation, Docker or live inference. Run `.\run.ps1 10`,
-`bash run.sh 10` or:
+## 10.1 | Observe a selected agent
+
+Scripted only. Find the tester and developer sessions. Did an agent delegate work, or did the host select both roles?
+
+```powershell
+.\run.ps1 10
+```
+
+```bash
+bash run.sh 10
+```
+
+From the workshop root use .NET 10 with `dotnet` on PATH. No account, separate
+MCP installation, Docker or live inference. Direct equivalent:
 
 ```text
 dotnet run --project modules/10-Depth
@@ -14,9 +24,7 @@ inference requests across three sessions. Only the model is simulated.
 Make **one edit at a time** under `modules/10-Depth`, rerun and undo it
 before the next section. Each negative experiment should exit nonzero.
 
-## 1. Selected agents are not delegation (8 min)
-
-In `Roles.cs`, `Agents.Definitions` supplies two `CustomAgentConfig`
+In [Roles.cs](Roles.cs), `Agents.Definitions` supplies two `CustomAgentConfig`
 prompts. `Agents.Selected` picks the **root** agent for each independent
 session. The host, not an agent, starts both sessions. The tester and
 developer are not subagents sharing a conversation. The lab checks
@@ -25,13 +33,21 @@ the system/developer message received by the local model. Neither check
 depends on the assistant claiming to be a tester.
 
 **Try:** set `Selected = "developer"` for both. Predict which check stops
-first. **Key:** `Wrong selected agent for tester` occurs before the first
-send. Restore `Selected = role`. Different prompts are not authorization.
+first.
 
-## 2. A tester-only MCP tool (12 min)
+<details>
+<summary>Check the role</summary>
+
+`Wrong selected agent for tester` occurs before the first
+send. Restore `Selected = role`. Different prompts are not authorization.
+</details>
+
+## 10.2 | Trace the tester-only MCP tool
+
+In the scripted story server, change the allowed ticket to SHIP-51. Expect an intentional failure. Does permission guarantee a result?
 
 The host adds `McpStdioServerConfig` only for the tester. The SDK launches
-the already-built module with `--story-server`. `StoryServer.cs` is a tiny
+the already-built module with `--story-server`. [StoryServer.cs](StoryServer.cs) is a tiny
 trusted, line-oriented JSON-RPC fixture, not a production MCP framework.
 It exposes only `read_story`, checks the exact SHIP-50 argument and returns
 the fixed classroom story, never an arbitrary path. It has no write tool.
@@ -54,11 +70,19 @@ wire request. Read-only metadata alone is not a business permission.
 
 **Try:** in `StoryServer.Read`, temporarily change only the allowed ticket
 in `ticket.ValueEquals("SHIP-50")` to `"SHIP-51"`. Leave the fixture's
-request and runtime permission intact. **Key:** invocation can be approved,
+request and runtime permission intact. Rerun 10.
+
+<details>
+<summary>Check scope</summary>
+
+Invocation can be approved,
 but the server must not return the story. The lesson fails rather than
 treating a tool error as a successful lookup. Restore SHIP-50.
+</details>
 
-## 3. Model routes and observable evidence (10 min)
+## 10.3 | Compare the wire IDs
+
+Scripted only. Force both roles to use `build-wire`. Predict which route check intentionally fails even with plausible prose.
 
 `Model` selects a logical ID; `Inference.Models` maps it to the named
 `classroom` provider configured in `modules/Common/Lab.cs`. `WireModel`
@@ -75,12 +99,20 @@ Missing usage is not zero usage. Avoid logging raw prompts and journals.
 
 **Try:** replace `WireModel = wire` with `WireModel = "build-wire"` only.
 Both are valid local routes. Predict the tester's observed wire ID.
-**Key:** the response can still look plausible, but the route check stops
+Rerun 10.
+
+<details>
+<summary>Check the route</summary>
+
+The tester sends `build-wire` instead of `review-wire`. The route check stops
 the lab. Restore `WireModel = wire`.
+</details>
 
-## 4. Change the storage owner (10 min)
+## 10.4 | Change the storage owner
 
-04 reused an application-owned temporary **directory**. `Storage.cs` now
+Scripted only. Resume North's journal as South. Predict where the intentional failure occurs relative to starting the new client.
+
+04 reused an application-owned temporary **directory**. [Storage.cs](Storage.cs) now
 sets `SessionFsConfig` and binds a `MemoryJournal` via the per-session
 `State.CreateSessionFsProvider` on create **and** resume. Paths are virtual
 dictionary keys. The first runtime writes `events.jsonl` and exits. The
@@ -90,9 +122,15 @@ nonempty journal, a new read and the original user and assistant events.
 No additional prompt is needed for the replay.
 
 **Try:** change only `string id = journal.For("North");` to use `"South"`.
-**Key:** the second owner check stops the run before the second client
+Rerun 10.
+
+<details>
+<summary>Check authorization and restore</summary>
+
+The second owner check stops the run before the second client
 opens. Restore North and rerun. Expect `North recovered the exchange`
 and four requests. A session ID by itself is not proof of ownership.
+</details>
 
 **Debrief:** this text-only provider supports a single teaching session,
 not a general filesystem. Metadata is simplified; memory survives child

@@ -1,20 +1,22 @@
 # 09 | Independent assignment: policy SHIP-60 (30 min)
 
-**Mission:** adapt the .NET checkout factory to a new acceptance boundary.
-This is a local coding assignment, not an edit to a scripted answer. Use
-the .NET 10 SDK from the workshop root. No account, live model or Docker.
+## 09.1 | Switch to SHIP-60
 
-## 1. Read the new story before running (5 min)
-
-Paper Kite charges 495 cents for standard shipping. Make shipping free
-**only above EUR 60 after discounts**. Input is an integer subtotal in
-cents from 0 through 100000. See `data/above60.txt`. Write the expected
-charges for 5999, 6000 and 6001. How does this differ from making EUR 60
-the *inclusive* minimum in the isolated 06 unit exercise?
+Free shipping now starts **only above** EUR 60. Predict 5999, 6000 and 6001. Scripted only: the starter intentionally exits 1.
 
 ```text
 dotnet run --project modules/09-Transfer -- --practice
 ```
+
+Adapt the .NET checkout factory to a new acceptance boundary.
+This is a local coding assignment, not an edit to a scripted answer. Use
+the .NET 10 SDK from the workshop root. No account, live model or Docker.
+
+Paper Kite charges 495 cents for standard shipping. Make shipping free
+**only above EUR 60 after discounts**. Input is an integer subtotal in
+cents from 0 through 100000. See [the new story](../../data/above60.txt). Write the expected
+charges for 5999, 6000 and 6001. How does this differ from making EUR 60
+the *inclusive* minimum in the isolated 06 unit exercise?
 
 The starter intentionally exits 1 after `Handoff to host` and `Practice:
 wire the developer`. Compare your predictions with the **actual parsed
@@ -23,9 +25,11 @@ new story, not developer code. `RuleTrack(Story.Above60)` selects that
 story, required coverage and independent checks. `Instructor.Review` rejects
 a stale plan or wrong expectations **before** a developer runs.
 
-## 2. Implement the handoff (15 min)
+## 09.2 | Wire the developer
 
-Open `modules/09-Transfer/Program.cs`. Leave the no-argument solution path
+Replace only the practice branch's final `throw`. Reuse the frozen plan, send each prompt to one developer, and review only after GREEN.
+
+Open [Program.cs](Program.cs). Leave the no-argument solution path
 alone. Replace **only** the last `throw` in the practice branch:
 
 1. Create a new developer session on `client` with an explicit empty tool
@@ -47,14 +51,17 @@ opens a role's history, and `Lab.AskAsync` wraps its `SendAndWaitAsync`.
 <details>
 <summary>Hint: where to look</summary>
 
-Read `modules/Factory/SoftwareFactory.cs` for the delegate signature.
-`modules/Factory/TestAutomationFactory.cs` separates plan design and actual
+Read [SoftwareFactory.cs](../Factory/SoftwareFactory.cs) for the delegate signature. Capture `developer` and `ct` in a lambda.
+
+[TestAutomationFactory.cs](../Factory/TestAutomationFactory.cs) separates plan design and actual
 assessment. A lambda can capture `developer` and `ct` without changing the
 request or granting tools.
 </details>
 
 <details>
 <summary>Solution for the practice branch</summary>
+
+Configure an empty tool list, await the developer session, pass `Lab.AskAsync` through a lambda to `IterateAsync`, then call `ReviewAsync`.
 
 ```csharp
 var options = lab.Configure(new CreateSessionOptions { Tools = new() { AvailableTools = [] } });
@@ -69,10 +76,19 @@ inclusive. The replacement fixture is selected only after the measured
 The actual .NET checkout, not the fixture, determines the charges.
 </details>
 
-## 3. Audit the result (10 min)
+## 09.3 | Audit your handoff
 
-Run the independent reference using `.\run.ps1 09`, `bash run.sh 09` or
-`dotnet run --project modules/09-Transfer` **without** `--practice`.
+Compare your practice run with the scripted reference. Keep fixtures unchanged. Press Enter for HOLD.
+
+```powershell
+.\run.ps1 09
+```
+
+```bash
+bash run.sh 09
+```
+
+Or use `dotnet run --project modules/09-Transfer` **without** `--practice`.
 Compare it with your own run. Then run:
 
 ```text
@@ -86,6 +102,8 @@ components, **not** the code you wrote in `Program.cs`.
 
 <details>
 <summary>Assessment key: require all of this in your own practice run</summary>
+
+The exact 6000-cent cart still costs 495 to ship. Expect one handoff, one repair, eight green observations, then HOLD.
 
 * One handoff: `5999 -> 495, 6000 -> 495, 6001 -> 0`. Instructor checks
   include both endpoints of the domain as well as the boundary trio.

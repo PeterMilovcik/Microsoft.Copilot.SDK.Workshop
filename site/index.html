@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="guide.css">
+  <script src="guide.js" defer></script>
+  <title>Paper Kite | Microsoft Copilot SDK 2.0 workshop</title>
+</head>
+<body>
+  <header>
+    <button id="menu" aria-controls="chapters" title="Toggle chapters" aria-label="Toggle chapters">
+      <svg viewBox="0 0 24 24"><path d="M3 5h18v14H3z M9 5v14"/></svg>
+    </button>
+    <a class="brand" href="#Start">
+      <svg viewBox="0 0 48 52" aria-hidden="true">
+        <path fill="currentColor" d="M4 14 34 2l10 22-31 15Z"/>
+        <path fill="#77afec" d="M4 14 34 2 24 19Z"/>
+        <path fill="#f1b145" d="m4 14 20 5-11 20Z"/>
+        <path fill="none" stroke="var(--paper)" stroke-width="1.5" d="m4 14 40 10M34 2 13 39"/>
+        <path fill="none" stroke="currentColor" stroke-width="2" d="M13 39c-6 12 18-3 10 11"/>
+      </svg>
+      <span>Paper Kite<small>Microsoft Copilot SDK 2.0</small></span>
+    </a>
+    <button id="find" aria-label="Find checkpoint or topic" title="Find checkpoint or topic (/)">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span>Find</span><kbd>/</kbd>
+    </button>
+    <button id="theme" aria-label="Dark mode" title="Dark mode">
+      <svg viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg>
+    </button>
+    <a id="mode" class="action"></a>
+    <button id="full" title="Toggle fullscreen (F)" aria-label="Toggle fullscreen">
+      <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+    </button>
+  </header>
+  <div id="notice" role="status"></div>
+  <nav id="chapters" aria-label="Workshop chapters"></nav>
+  <main tabindex="-1">
+    <noscript>Enable JavaScript for the interactive guide or read the module README files offline.</noscript>
+    <div id="line"><a id="number"></a><span id="context"></span><span id="time"></span></div>
+    <article></article>
+    <div id="sources"></div>
+    <footer>
+      <a id="prev" aria-label="Previous checkpoint" title="Previous checkpoint"></a>
+      <button id="done"></button>
+      <button id="reveal" class="action"></button>
+      <span id="keys">← → Move &nbsp; / Find &nbsp; F Fullscreen</span>
+      <a id="next" class="action"></a>
+    </footer>
+  </main>
+  <dialog aria-labelledby="find-title">
+    <div><label id="find-title" for="query">Jump to a checkpoint</label><button id="close" aria-label="Close search">Esc</button></div>
+    <input id="query" type="search" placeholder="Try 03.2, tool, Docker..." autocomplete="off">
+    <div id="matches"></div>
+  </dialog>
+  <template id="bench">
+    <div class="blueprint">
+      <svg viewBox="0 0 750 150" role="img" aria-label="From one runtime to a scoped tool, a verified change and human review">
+        <defs>
+          <g id="wheel"><circle r="7"/><circle r="2" fill="currentColor"/></g>
+          <g id="move"><path d="M0 0h68m-8-6 8 6-8 6" stroke-dasharray="4 4"/></g>
+        </defs>
+        <g fill="var(--paper)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="27" y="111" width="696" height="25" rx="12"/>
+          <path d="M55 136v10m639-10v10M62 124h626" stroke-dasharray="3 8" stroke="var(--quiet)"/>
+          <use href="#wheel" x="43" y="124"/><use href="#wheel" x="705" y="124"/>
+          <use href="#move" x="155" y="71"/><use href="#move" x="335" y="71"/><use href="#move" x="528" y="71"/>
+          <g transform="translate(46 34)">
+            <rect width="100" height="68" rx="7"/>
+            <rect x="8" y="8" width="84" height="49" rx="2" fill="var(--blue)" stroke="none"/>
+            <path d="m24 23 10 9-10 9m18 0h18" fill="none" stroke="var(--paper)" stroke-width="4"/>
+            <path d="M29 69v8h42v-8"/>
+            <circle cx="86" cy="62" r="2.5" fill="var(--amber)" stroke="none"/>
+          </g>
+          <g transform="translate(242 19)">
+            <path d="M0 92V32l42-20 42 20v60" fill="var(--tint)"/>
+            <path d="M-6 34 42 10l48 24M18 92V47h48v45M18 53h48M42 10V0h21l-5 5 5 5H42"/>
+            <path d="M24 73h36v19H24z" fill="var(--amber)"/>
+            <path d="M37 73v8h10v-8"/>
+            <circle cx="42" cy="32" r="8" fill="var(--teal)" stroke="none"/>
+            <path d="m38 32 3 3 6-7" stroke="var(--paper)" fill="none"/>
+          </g>
+          <g transform="translate(420 15)">
+            <path d="M0 96V43l31-17v17l31-17v17l30-17v70" fill="var(--tint)"/>
+            <path d="M73 36 75 8h12l2 20M12 53h12v11H12zm22 0h12v11H34zM11 96V77h34v19"/>
+            <path d="M77 1q8-10 15 0" stroke-dasharray="3 5"/>
+            <circle cx="72" cy="65" r="23"/>
+            <path d="m88 82 14 13" stroke-width="8"/>
+            <path d="m61 64 8 9 16-18" stroke="var(--teal)" stroke-width="5" fill="none"/>
+          </g>
+          <g transform="translate(619 12)">
+            <path d="M3 99V82l18-11h37l13 11v17" fill="var(--tint)"/>
+            <path d="M18 99V87h28v12m7-21 17-24"/>
+            <circle cx="72" cy="52" r="8" fill="var(--amber)"/>
+            <path d="M35 71C11 60 64 57 59 36" fill="none" stroke-dasharray="3 5"/>
+            <path d="M43 14 82 0l13 27-36 18z" fill="var(--blue)"/>
+            <path d="m43 14 26 6-10 25Z" fill="var(--amber)" stroke="none"/>
+            <path d="m43 14 52 13M82 0 59 45" stroke="var(--paper)" stroke-width="1.5"/>
+          </g>
+        </g>
+      </svg>
+      <div><span>Runtime</span><span>Scoped tools</span><span>Test &amp; repair</span><span>Human review</span></div>
+    </div>
+  </template>
+  <template id="handoffs">
+    <div class="factory">
+      <svg viewBox="0 0 1040 286" role="img" aria-label="The story goes to separate tester and developer sessions. The trusted runner evaluates the frozen plan plus independent probes against the candidate. On first RED, only failed rows go to the same developer for one repair. Only GREEN goes to human review.">
+        <defs>
+          <marker id="arrow" orient="auto" markerWidth="7" markerHeight="7" refX="6" refY="3"><path fill="var(--ink)" d="M0 0 6 3 0 6Z"/></marker>
+        </defs>
+        <g stroke="var(--ink)" stroke-width="3" fill="none" marker-end="url(#arrow)">
+          <path d="M132 110h25V50h48"/><path d="M157 110v68h48"/>
+          <path d="M431 50h39v33h46"/><path d="M431 178h39v-26h46"/>
+          <path d="M758 112h94"/>
+          <path d="M638 182v86H318v-44" stroke-dasharray="8 5"/>
+        </g>
+        <g stroke-width="2" fill="var(--panel)" stroke="var(--line)">
+          <rect x="2" y="68" width="130" height="84" rx="5"/>
+          <rect x="208" y="8" width="223" height="84" rx="5" fill="var(--tint)" stroke="var(--teal)"/>
+          <rect x="208" y="136" width="223" height="84" rx="5" stroke="var(--blue)"/>
+          <rect x="520" y="38" width="238" height="146" rx="5" fill="var(--code)" stroke="var(--code)"/>
+          <rect x="855" y="68" width="182" height="88" rx="5" stroke="var(--teal)"/>
+        </g>
+        <g fill="var(--ink)" font-size="24" font-weight="700" text-anchor="middle">
+          <text x="67" y="104">SHIP-50</text><text x="320" y="43">Tester</text><text x="320" y="171">Developer</text>
+          <text x="639" y="82" fill="white">Trusted runner</text><text x="946" y="103">Human</text>
+          <g font-size="21" font-weight="500">
+            <text x="67" y="133">Story</text><text x="320" y="73">Frozen plan</text>
+            <text x="320" y="201">Candidate rule</text>
+            <text x="639" y="118" fill="white">Checkout + tests</text><text x="639" y="148" fill="white">+ 5 fixed probes</text>
+            <text x="806" y="96" fill="var(--teal)" font-weight="700">GREEN</text>
+            <text x="946" y="135">Hold or approve</text>
+            <text x="485" y="253" font-weight="600">RED: failed rows, one repair</text>
+          </g>
+        </g>
+      </svg>
+      <ol>
+        <li>Story → tester → frozen plan</li>
+        <li>Story → developer → candidate</li>
+        <li>Trusted runner → checkout, plan and five probes</li>
+        <li>First RED → failed rows to the same developer for one repair</li>
+        <li>GREEN → human decision: hold or simulated approval</li>
+      </ol>
+    </div>
+  </template>
+  <template id="checks">
+    <div class="flow" aria-label="Test Automation Factory">
+      <div><b>01 · Design</b>Story only <br>3–8 cases</div>
+      <div><b>02 · Review</b>Check &amp; freeze <br>expectations</div>
+      <div><b>03 · Run</b>Frozen plan <br>+ 5 probes</div>
+      <div><b>04 · Assess</b>Compare every <br>observed row</div>
+    </div>
+  </template>
+  <template id="carts">
+    <div class="carts"><b>SHIP-50</b><span>4999 → ?</span><span>5000 → ?</span><span>5001 → ?</span></div>
+  </template>
+  <template id="gates">
+    <div class="flow gates">
+      <div><b>01 · Permission</b>Decisions <strong>?</strong></div>
+      <div><b>02 · Invocation</b>Handler calls <strong>?</strong></div>
+      <div><b>03 · Scope</b>Reads <strong>?</strong></div>
+    </div>
+  </template>
+  <!-- lessons -->
+</body>
+</html>

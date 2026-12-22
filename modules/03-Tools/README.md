@@ -1,19 +1,42 @@
 # 03 | One tool, two decisions (20 min)
 
-**Goal:** let the model request a lookup without giving it arbitrary access.
-After [setup](../../LIVE.md), try `.\run.ps1 03 -Live` or `bash run.sh 03 --live`
-(up to two logical turns). Check the route, one decision, one invocation,
-one authorized read and `Matched read_ticket`. A model can omit the call
-or ask for the wrong ID. A plausible summary cannot pass these checks.
-Live runs do not print the tool-backed answer.
+## 03.1 | Give the model one lookup
 
-**Scripted path:** run `.\run.ps1 03 -Scripted`, `bash run.sh 03 --scripted`
-or `dotnet run --project modules/03-Tools`.
+Let the model ask for a ticket without granting arbitrary access. Trace one scripted lookup from request to read.
+
+```powershell
+.\run.ps1 03 -Scripted
+```
+
+```bash
+bash run.sh 03 --scripted
+```
+
+Or run `dotnet run --project modules/03-Tools`. Look for the route,
+the permission decision, the handler call and the authorized read.
+
+<details>
+<summary>Check the normal run</summary>
+
+**1 decision, 1 handler call, 1 authorized read.** Match the start and successful completion of `read_ticket` by `ToolCallId`.
 
 Expect an out-of-scope refusal, before/after tool hooks, one `approve once`,
 Paper Kite and 5000. Two local inference requests surround **one real host
 callback**. The runtime adds the tool result to the conversation. The initial `SHIP-51`
 probe is made directly by the host to demonstrate the separate business rule.
+</details>
+
+**Optional live run:** after [setup](../../LIVE.md), allow up to two logical
+turns (may cost). A model can omit the call or ask for the wrong ID. A plausible
+summary cannot pass the checks. Live runs do not print the tool-backed answer.
+
+```powershell
+.\run.ps1 03 -Live
+```
+
+```bash
+bash run.sh 03 --live
+```
 
 Inspect [TicketDesk.cs](../Common/TicketDesk.cs):
 
@@ -26,20 +49,45 @@ Inspect [TicketDesk.cs](../Common/TicketDesk.cs):
   cannot select a tenant, filesystem path or command. Hooks show operation
   names, not raw arguments, tokens or full results.
 
-**Exercise:** predict the three counters for each failure. Run separately;
-both commands intentionally exit 1. Check `$LASTEXITCODE` or Bash `echo $?`.
+## 03.2 | Can an approved tool call still return no data?
+
+**Predict** the decisions, handler calls and authorized reads. Scripted only. **Exit 1 is intentional.**
 
 ```text
-dotnet run --project modules/03-Tools -- --deny
 dotnet run --project modules/03-Tools -- --wrong-scope
 ```
 
-<details>
-<summary>Hint and counter key</summary>
+Check `$LASTEXITCODE` in PowerShell or `echo $?` in Bash immediately afterward.
+Compare your prediction with the counters, not the model's wording.
 
-`--deny` rejects at the permission callback; `--wrong-scope` binds the desk
-to SHIP-51 while the scripted call is still for SHIP-50. The direct probe is
-not a delegate invocation.
+<details>
+<summary>Hint: follow the two decisions</summary>
+
+`OnRequest` decides whether the operation may run. What does `ReadTicket` decide about the requested ticket?
+</details>
+
+<details>
+<summary>Reveal the counters</summary>
+
+**1 decision, 1 handler call, 0 authorized reads.** Approval lets the handler run. The desk is bound to SHIP-51, but the scripted request asks for SHIP-50.
+
+The direct host probe is not a delegate invocation. `VerifiedAsync` requires an
+authorized read, so this run fails even if the tool technically completes.
+A pre-tool hook alone does not prove execution.
+</details>
+
+## 03.3 | Stop the call one gate earlier
+
+**Predict** which counter changes if permission is denied. Scripted only. **Exit 1 is intentional.**
+
+```text
+dotnet run --project modules/03-Tools -- --deny
+```
+
+<details>
+<summary>Compare all three runs</summary>
+
+**1 decision, 0 handler calls, 0 authorized reads.** The permission callback rejects the operation before the handler runs.
 
 | Run | Permission decisions | Handler calls | Authorized reads |
 |---|---:|---:|---:|
@@ -47,14 +95,16 @@ not a delegate invocation.
 | `--wrong-scope` | 1 | 1 | 0 |
 | Normal | 1 | 1 | 1 |
 
-A pre-tool hook does not prove execution. Even a technical completion can
-return a business refusal. The normal run checks both authorization and a
-matching `ToolCallId` on start and successful completion. `MaxToolTurns = 2`
+`MaxToolTurns = 2`
 allows a model request and a follow-up, not a grant for two operations.
 </details>
 
-Rerun scripted to restore success. Both negative flags are scripted only.
-Find the correlation check in `TicketDesk.VerifiedAsync`.
+**Recover:** rerun scripted without either negative flag. Find the correlation
+check in `TicketDesk.VerifiedAsync`. Require `Matched read_ticket` and exit 0.
+
+```text
+dotnet run --project modules/03-Tools
+```
 
 **Debrief:** a prompt is not an ACL. For writes, enforce tenant, ownership,
 allowed state transitions and idempotency inside the host. A tool approval is

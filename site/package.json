@@ -1,0 +1,17 @@
+{
+  "name": "paper-kite-field-guide",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node preview.mjs",
+    "test": "npm run build && node test.mjs"
+  },
+  "devDependencies": {
+    "marked": "16.4.2",
+    "playwright-core": "1.64.1"
+  }
+}

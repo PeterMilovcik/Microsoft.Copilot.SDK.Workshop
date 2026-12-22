@@ -1,25 +1,61 @@
 # 05 | Two stores, one warmed runtime (15 min)
 
-**Goal:** distinguish a store's application permissions from an SDK session,
-an inference credential and a storage boundary. After [setup](../../LIVE.md)
-try `.\run.ps1 05 -Live` or `bash run.sh 05 --live` **only** if concurrent
-usage is authorized (two sessions, at most four logical turns). Expect
+## 05.1 | One ticket ID, two stores
+
+Run North and South concurrently on one scripted runtime. Predict what may arrive out of order and what must stay separate.
+
+```powershell
+.\run.ps1 05 -Scripted
+```
+
+```bash
+bash run.sh 05 --scripted
+```
+
+Or use `dotnet run --project modules/05-Tenants`.
+
+**Optional live run:** after [setup](../../LIVE.md), **only** if concurrent
+usage is authorized (two sessions, at most four logical turns, may cost). Expect
 two verified store-specific lookups. Missing store evidence fails even if
 the answer sounds convincing. This is one inference profile, not two users.
 
-**Scripted path and edit:** `.\run.ps1 05 -Scripted`, `bash run.sh 05 --scripted`
-or `dotnet run --project modules/05-Tenants`.
+```powershell
+.\run.ps1 05 -Live
+```
+
+```bash
+bash run.sh 05 --live
+```
+
+<details>
+<summary>Check the interleaved trace</summary>
+
+Expect North and South in either order, distinct session IDs and four local requests. Each response must name only its own store.
 
 One `CopilotClient` starts once; `Task.WhenAll` opens two sessions with different
 `TicketDesk` instances. Both receive the same ticket ID, but only their own
-store appears in the response. Expect North and South in either order, distinct
-session IDs and four local requests. Interleaved hooks are normal. Review
+store appears in the response. Interleaved hooks are normal. Review
 `Program.cs`: the host binds `store`, never a model argument.
+</details>
+
+## 05.2 | Give both sessions the North desk
+
+**Intentional failure, scripted only.** Bind the same store twice. Is a different session ID enough to protect South?
 
 **Exercise:** deliberately attach the North desk to both sessions by replacing
 `new TicketDesk(store, "SHIP-50")` with `new TicketDesk("North", "SHIP-50")`.
-Run locally. **Hint:** correct session IDs do not fix a wrongly scoped delegate.
-**Solution:** the South check fails. Restore `store` to bind a fresh authorized
+
+```text
+dotnet run --project modules/05-Tenants
+```
+
+<details>
+<summary>Compare the identities</summary>
+
+The South check fails. Correct session IDs cannot fix a wrongly scoped delegate. Store identity belongs to the host.
+</details>
+
+**Recover:** restore `store` and rerun to bind a fresh authorized
 desk for each session. A response check detects this example, not every data leak.
 
 **Debrief: three different boundaries**
