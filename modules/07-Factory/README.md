@@ -164,7 +164,7 @@ Restore the original line before continuing.
 
 ## 07.7 | Can the tester bless a bug?
 
-Run the two local protection tests. Predict where a wrong expectation stops and where a bad observation stops. Both tests should pass.
+Where does a wrong expectation stop the run? What about a bad observation? Both local tests should pass.
 
 ```text
 dotnet test tests --filter "FullyQualifiedName~TesterCannotBless|FullyQualifiedName~IndependentChecks"
@@ -175,7 +175,7 @@ Read the setup in [FactoryTests.cs](../../tests/FactoryTests.cs).
 <details>
 <summary>Compare the two safeguards</summary>
 
-A bad expectation stops development. A bad independent observation blocks release even when every generated test passes.
+A wrong expectation blocks development. A failed independent check blocks release.
 
 A proposed charge of 495 at 5000 conflicts with the requirement
 and stops development before the developer runs. In the other test the

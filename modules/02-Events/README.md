@@ -32,6 +32,7 @@ fragments. A final answer without deltas is not evidence of streaming.
 <summary>Check the scripted stream</summary>
 
 Expect a first-delta latency, the sentence once and a positive delta count. Use the completed response, not the last fragment.
+
 Do not compare timings or delta counts across machines or providers. Deltas
 are text fragments, not tokens for invoicing. The final length comes from
 the completed response.
